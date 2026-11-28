@@ -60,7 +60,7 @@ def run_command(i, url_to_unixtime_command, remote):
         # communicate() reaps without hanging.
         process.kill()
         temp1, temp2 = process.communicate()
-    except BaseException:
+    except Exception:
         error_message = str(sys.exc_info()[0])
         status = "error"
         print(
@@ -81,7 +81,7 @@ def run_command(i, url_to_unixtime_command, remote):
 
     try:
         stdout = temp1.decode().strip()
-    except BaseException:
+    except Exception:
         error_message = str(sys.exc_info()[0])
         print(
             "remote_times.py: i: " +
@@ -93,7 +93,7 @@ def run_command(i, url_to_unixtime_command, remote):
 
     try:
         stderr = temp2.decode().strip()
-    except BaseException:
+    except Exception:
         error_message = str(sys.exc_info()[0])
         print(
             "remote_times.py: i: " +
@@ -160,7 +160,7 @@ def check_remote(i, pools, remote, process, status, end_unixtime, took_time, std
         try:
             # cast str unixtime_maybe to int remote_unixtime
             remote_unixtime = int(unixtime_maybe)
-        except BaseException:
+        except Exception:
             status = "error"
             error_message = str(sys.exc_info()[0])
             print("* ERROR: Could not cast to int. error_message: " + error_message)
