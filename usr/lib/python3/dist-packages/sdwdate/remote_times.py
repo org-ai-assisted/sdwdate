@@ -40,16 +40,28 @@ def run_command(i, url_to_unixtime_command, remote):
         stderr=PIPE
     )
 
+    temp1 = b""
+    temp2 = b""
+
     try:
-        process.wait(timeout_seconds)
-        # Process already terminated before timeout.
+        # communicate() drains stdout and stderr concurrently WHILE it waits.
+        # Popen.wait() does not drain, so a child that floods a 64 KiB pipe
+        # buffer -- a hostile time server inflating the diagnostic -- blocks on
+        # its own write and cannot exit, stalling us for the whole timeout
+        # (a repeatable time-sync denial of service). communicate avoids that.
+        temp1, temp2 = process.communicate(timeout=timeout_seconds)
+        # Process terminated before the timeout.
         print("remote_times.py: i: " + str(i) + " | done")
         status = "done"
     except subprocess.TimeoutExpired:
         print("remote_times.py: i: " + str(i) + " | timeout_network")
         status = "timeout"
-        # Timeout hit. Kill process.
+        # Timeout hit. Kill, then reap and drain what the child already wrote.
         process.kill()
+        try:
+            temp1, temp2 = process.communicate(timeout=2)
+        except BaseException:
+            pass
     except BaseException:
         error_message = str(sys.exc_info()[0])
         status = "error"
@@ -60,9 +72,12 @@ def run_command(i, url_to_unixtime_command, remote):
             error_message
         )
         process.kill()
+        try:
+            temp1, temp2 = process.communicate(timeout=2)
+        except BaseException:
+            pass
 
-    # Do not return from this function until killing of the process is
-    # complete.
+    # Do not return from this function until the process has been reaped.
     process.wait()
 
     end_unixtime = time.time()
@@ -71,27 +86,6 @@ def run_command(i, url_to_unixtime_command, remote):
     # Round took_time to two digits for better readability.
     # No other reason for rounding.
     took_time = round(took_time, 2)
-
-    temp1 = b""
-    temp2 = b""
-
-    try:
-        # bytes
-        temp1, temp2 = process.communicate(timeout=2)
-    except subprocess.TimeoutExpired:
-        print("remote_times.py: i: " + str(i) + " | timeout_read")
-        status = "error"
-    except BaseException:
-        error_message = str(sys.exc_info()[0])
-        status = "error"
-        print(
-            "remote_times.py: i: " +
-            str(i) +
-            " | timeout_read unknown error. sys.exc_info: " +
-            error_message
-        )
-        # No need to use process.kill().
-        # Was already terminated by itself or killed above.
 
     try:
         stdout = temp1.decode().strip()
