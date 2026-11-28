@@ -44,11 +44,11 @@ def run_command(i, url_to_unixtime_command, remote):
     temp2 = b""
 
     try:
-        # communicate() drains stdout and stderr concurrently WHILE it waits.
-        # Popen.wait() does not drain, so a child that floods a 64 KiB pipe
-        # buffer -- a hostile time server inflating the diagnostic -- blocks on
-        # its own write and cannot exit, stalling us for the whole timeout
-        # (a repeatable time-sync denial of service). communicate avoids that.
+        # communicate() drains stdout and stderr concurrently WHILE it waits,
+        # and reaps the child. Popen.wait() does NOT drain, so a child that
+        # floods a 64 KiB pipe buffer -- a hostile time server inflating the
+        # diagnostic -- blocks on its own write and cannot exit, stalling us for
+        # the whole timeout (a repeatable time-sync denial of service).
         temp1, temp2 = process.communicate(timeout=timeout_seconds)
         # Process terminated before the timeout.
         print("remote_times.py: i: " + str(i) + " | done")
@@ -56,12 +56,10 @@ def run_command(i, url_to_unixtime_command, remote):
     except subprocess.TimeoutExpired:
         print("remote_times.py: i: " + str(i) + " | timeout_network")
         status = "timeout"
-        # Timeout hit. Kill, then reap and drain what the child already wrote.
+        # Kill, then drain and reap. SIGKILL guarantees exit, so the untimed
+        # communicate() reaps without hanging.
         process.kill()
-        try:
-            temp1, temp2 = process.communicate(timeout=2)
-        except BaseException:
-            pass
+        temp1, temp2 = process.communicate()
     except BaseException:
         error_message = str(sys.exc_info()[0])
         status = "error"
@@ -72,13 +70,7 @@ def run_command(i, url_to_unixtime_command, remote):
             error_message
         )
         process.kill()
-        try:
-            temp1, temp2 = process.communicate(timeout=2)
-        except BaseException:
-            pass
-
-    # Do not return from this function until the process has been reaped.
-    process.wait()
+        temp1, temp2 = process.communicate()
 
     end_unixtime = time.time()
     took_time = end_unixtime - start_unixtime
