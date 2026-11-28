@@ -203,10 +203,14 @@ def check_remote(i, pools, remote, process, status, end_unixtime, took_time, std
         message = "* exit_code: " + str(process.returncode)
         print(message)
         if not stdout_string_length_is > unixtime_string_length_max:
-            message = "* stdout: " + str(stdout)
+            ## ascii() neutralizes terminal escape sequences in the
+            ## server-influenced subprocess output before it reaches the journal.
+            message = "* stdout: " + ascii(stdout)
             print(message)
         if not stderr_length_is > stderr_string_length_max:
-            message = "* stderr: " + stderr
+            ## ascii() neutralizes terminal escape sequences in the
+            ## server-influenced subprocess output before it reaches the journal.
+            message = "* stderr: " + ascii(stderr)
             print(message)
         message = "* remote_status: " + str(status)
         print(message)
