@@ -60,7 +60,7 @@ def write_status(icon, msg):
         with open(status_file_path, "w") as file_object:
             json.dump(status, file_object)
             file_object.close()
-    except BaseException:
+    except Exception:
         error_msg = "write_status unexpected error: " + str(sys.exc_info()[0])
         print(error_msg)
         return
@@ -83,7 +83,7 @@ def kill_sclockadj():
         sclockadj_process.kill()
         message = "Terminated sclockadj process."
         LOGGER.info(message)
-    except BaseException:
+    except Exception:
         message = "sclockadj process not running, ok."
         LOGGER.info(message)
 
