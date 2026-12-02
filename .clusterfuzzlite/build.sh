@@ -1,7 +1,7 @@
 #!/bin/bash
 
-## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
-## See the file COPYING for copying conditions.
+## SPDX-FileCopyrightText: ENCRYPTED SUPPORT LLC <adrelanos@kicksecure.com>
+## SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## AI-Assisted
 
@@ -43,11 +43,16 @@ cd -- "${SRC}/sdwdate"
 ## The harnesses import dateutil + requests (url_to_unixtime) at load time;
 ## install them into the builder so pyinstaller can bundle them.
 ##
-## FIXME: Why do we use --no-cache-dir here but not in privleap?
+## --no-cache-dir: idiomatic for this one-shot OSS-Fuzz builder container -- the
+## pip cache is never reused across builds, so caching only bloats the layer. It
+## is not a supply-chain control; the version pins below are.
 ##
-## FIXME: Pin the same versions of these packages as exist in Debian, for
-## higher test fidelity and to dodge supply chain attacks.
-python3 -m pip install --quiet --no-cache-dir python-dateutil requests
+## Versions pinned to Debian Trixie (python3-dateutil 2.9.0-4,
+## python3-requests 2.32.3+dfsg-5+deb13u1) so the fuzzers exercise the SAME
+## parser code our users run. Bump in lockstep when Trixie updates these.
+python3 -m pip install --quiet --no-cache-dir \
+  'python-dateutil==2.9.0' \
+  'requests==2.32.3'
 
 ## Harnesses + corpus from the dist-ai clone the Dockerfile placed at $SRC/dist-ai.
 tests_dir="${SRC}/dist-ai/usr/share/sdwdate-tests"
