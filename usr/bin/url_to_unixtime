@@ -106,6 +106,12 @@ def unixtime_sanity_check(data, http_time, parsed_unixtime):
 
     return parsed_unixtime
 
+def close_response_body(response, *args, **kwargs):
+    ## Requests invokes response hooks before preparing the next redirect.
+    ## Closing here keeps both redirect and terminal bodies unread.
+    response.close()
+    return response
+
 def request_data_from_remote_server(socket_ip, socket_port, url):
     ## https://gist.github.com/jefftriplett/9748036
     ## https://github.com/psf/requests/blob/e3f89bf23c53b98593e4248054661472aacac820/requests/packages/urllib3/contrib/socks.py#L158
@@ -118,7 +124,12 @@ def request_data_from_remote_server(socket_ip, socket_port, url):
     }
 
     try:
-        data = requests.get(url, proxies=proxies)
+        data = requests.get(
+            url,
+            proxies=proxies,
+            stream=True,
+            hooks={'response': close_response_body}
+        )
 
     except Exception as e:
         print('connect error: {}'.format(ascii(str(e))), file=sys.stderr)
