@@ -1,6 +1,6 @@
-## Copyright (C) 2015 troubadour <trobador@riseup.net>
-## Copyright (C) 2015 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
-## See the file COPYING for copying conditions.
+## SPDX-FileCopyrightText: troubadour <trobador@riseup.net>
+## SPDX-FileCopyrightText: ENCRYPTED SUPPORT LLC <adrelanos@kicksecure.com>
+## SPDX-License-Identifier: AGPL-3.0-or-later
 
 sdwdate:
     en:
@@ -22,5 +22,4 @@ sdwdate:
         general_proxy_error: '<b>General Proxy Error.</b> Is Tor running?'
         general_timeout_error: '<b>General Timeout Error.</b> Internet connection might be down.'
 
-        max_pool_failures_1: '<b>Maximum allowed number of failures</b> reached in pool '
-        max_pool_failures_2: '. Giving up.<br> If the problem occurs too frequently, please report it.'
+        max_failures: 'Maximum allowed number of failures. Giving up.'
