@@ -72,7 +72,7 @@ jobs:
           persist-credentials: false
 
       - name: Install apt deps + genmkfile + helper-scripts + sdwdate
-        uses: org-ai-assisted/developer-meta-files/.github/actions/install-deps@master
+        uses: org-ai-assisted/developer-meta-files/.github/actions/install-deps@ai
         with:
           ## sdwdate runtime deps (debian/control) + curl/ca-cert
           ## for the probe scripts + safe-rm for genmkfile.
