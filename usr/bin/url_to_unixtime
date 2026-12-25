@@ -28,8 +28,8 @@
 import sys
 sys.dont_write_bytecode = True
 
-import os, time, requests, decimal
-from dateutil.parser import parse
+import os, time, requests, decimal  # type: ignore[import-untyped]
+from dateutil.parser import parse  # type: ignore[import-untyped]
 
 os.environ['LC_TIME'] = 'C'
 os.environ['TZ'] = 'UTC'

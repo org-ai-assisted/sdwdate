@@ -53,7 +53,7 @@ def read_process_output(process, timeout_seconds):
                 ## a buffered fileobj.read(65536) blocks for a full 65536 bytes or EOF,
                 ## so a child that floods one pipe while holding the other open deadlocks
                 ## it past the deadline (the select() timeout never gets re-checked).
-                chunk = os.read(key.fileobj.fileno(), 65536)
+                chunk = os.read(key.fd, 65536)
                 if not chunk:
                     # EOF on this stream.
                     selector.unregister(key.fileobj)
@@ -108,6 +108,9 @@ def run_command(i, url_to_unixtime_command, remote, timeout_seconds=120):
         # Child supposedly exited or was killed but is still hanging around,
         # not worth hanging sdwdate over.
         pass
+    ## Non-None: Popen was created with stdout=PIPE, stderr=PIPE.
+    assert process.stdout is not None
+    assert process.stderr is not None
     process.stdout.close()
     process.stderr.close()
 
@@ -376,24 +379,24 @@ def get_time_from_servers(
 
     url_to_unixtime_debug = "true"
 
-    status = [None] * number_of_remote_servers
-    status_list = [None] * number_of_remote_servers
-    urls_list = [None] * number_of_remote_servers
-    took_time_list = [None] * number_of_remote_servers
-    half_took_time_list = [None] * number_of_remote_servers
-    remote_unixtime_list = [None] * number_of_remote_servers
-    handle_list = [None] * number_of_remote_servers
-    future_list = [None] * number_of_remote_servers
+    status: list = [None] * number_of_remote_servers
+    status_list: list = [None] * number_of_remote_servers
+    urls_list: list = [None] * number_of_remote_servers
+    took_time_list: list = [None] * number_of_remote_servers
+    half_took_time_list: list = [None] * number_of_remote_servers
+    remote_unixtime_list: list = [None] * number_of_remote_servers
+    handle_list: list = [None] * number_of_remote_servers
+    future_list: list = [None] * number_of_remote_servers
 
-    end_unixtime = [None] * number_of_remote_servers
-    took_time = [None] * number_of_remote_servers
-    stdout = [None] * number_of_remote_servers
-    stderr = [None] * number_of_remote_servers
+    end_unixtime: list = [None] * number_of_remote_servers
+    took_time: list = [None] * number_of_remote_servers
+    stdout: list = [None] * number_of_remote_servers
+    stderr: list = [None] * number_of_remote_servers
 
-    time_diff_raw_int_list = [None] * number_of_remote_servers
-    time_diff_lag_cleaned_float_list = [None] * number_of_remote_servers
+    time_diff_raw_int_list: list = [None] * number_of_remote_servers
+    time_diff_lag_cleaned_float_list: list = [None] * number_of_remote_servers
 
-    url_to_unixtime_commands_list = [None] * number_of_remote_servers
+    url_to_unixtime_commands_list: list = [None] * number_of_remote_servers
 
     print("remote_times.py: url_to_unixtime_command (s):")
     for i in range_of_remote_servers:
@@ -471,8 +474,7 @@ def main():
     for pool_i in pool_range:
         pools.append(TimeSourcePool(pool_i))
 
-    list_of_remote_servers = sys.argv[1]
-    list_of_remote_servers = list_of_remote_servers.split()
+    list_of_remote_servers = sys.argv[1].split()
     proxy_ip_address = sys.argv[2]
     proxy_port_number = sys.argv[3]
 
