@@ -104,6 +104,16 @@ def unixtime_sanity_check(data, http_time, parsed_unixtime):
 
     return parsed_unixtime
 
+def close_response_body(response, *args, **kwargs):
+    ## Close every response body unread. stream=True defers the TERMINAL body and
+    ## allow_redirects=False stops a redirect being FOLLOWED, but requests still
+    ## buffers a 3xx response's own body (it drains the socket to release the
+    ## connection) -- a hostile time source answering 302 with a huge body would
+    ## then OOM the daemon. This hook fires on the response before that read, so
+    ## the body is never buffered.
+    response.close()
+    return response
+
 def request_data_from_remote_server(socket_ip, socket_port, url):
     ## https://gist.github.com/jefftriplett/9748036
     ## https://github.com/psf/requests/blob/e3f89bf23c53b98593e4248054661472aacac820/requests/packages/urllib3/contrib/socks.py#L158
@@ -121,6 +131,7 @@ def request_data_from_remote_server(socket_ip, socket_port, url):
             proxies=proxies,
             stream=True,
             allow_redirects=False,
+            hooks={'response': close_response_body},
         )
 
     except Exception as e:

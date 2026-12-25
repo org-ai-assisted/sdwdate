@@ -49,7 +49,11 @@ def read_process_output(process, timeout_seconds):
                 timed_out = True
                 break
             for key, _mask in ready:
-                chunk = key.fileobj.read(65536)
+                ## os.read on the raw fd returns immediately with whatever is ready;
+                ## a buffered fileobj.read(65536) blocks for a full 65536 bytes or EOF,
+                ## so a child that floods one pipe while holding the other open deadlocks
+                ## it past the deadline (the select() timeout never gets re-checked).
+                chunk = os.read(key.fileobj.fileno(), 65536)
                 if not chunk:
                     # EOF on this stream.
                     selector.unregister(key.fileobj)
