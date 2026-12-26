@@ -109,4 +109,4 @@ true "INFO $0: START"
       SYSLOG_IDENTIFIER=suspend-post + \
       SYSLOG_IDENTIFIER=anondate + \
       _AUDIT_TYPE_NAME=SECCOMP \
-   | stcat
+   | NO_COLOR=1 stcat
