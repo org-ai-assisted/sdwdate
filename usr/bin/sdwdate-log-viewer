@@ -11,6 +11,7 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
+export LC_ALL=C
 
 true "INFO $0: START"
 
@@ -107,4 +108,5 @@ true "INFO $0: START"
       SYSLOG_IDENTIFIER=suspend-pre + \
       SYSLOG_IDENTIFIER=suspend-post + \
       SYSLOG_IDENTIFIER=anondate + \
-      _AUDIT_TYPE_NAME=SECCOMP
+      _AUDIT_TYPE_NAME=SECCOMP \
+   | stcat
