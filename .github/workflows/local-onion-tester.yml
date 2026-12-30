@@ -10,7 +10,7 @@
 ## The onion-tester WRAPPER scripts (onion-tester-run, -warmup,
 ## -newnym, -configure-tor, -wait-bootstrap, -probe-removed,
 ## -verify-evidence) live in org-ai-assisted/dist-ai, not here;
-## this workflow checks them out (dist-ai@master, step below) and
+## this workflow checks them out (dist-ai@ai, step below) and
 ## runs them against a real Tor. Two consequences of that split:
 ##   * A change to those wrappers CANNOT trigger this workflow --
 ##     the paths: filter below can only watch sdwdate's own files.
@@ -83,7 +83,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: org-ai-assisted/dist-ai
-          ref: master
+          ref: ai
           path: .github/dist-ai
           persist-credentials: false
 

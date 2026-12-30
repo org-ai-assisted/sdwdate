@@ -14,12 +14,10 @@
 ##
 ## The digest MUST match across our Python CFLite packages (privleap, sdwdate,
 ## helper-scripts) -- a developer-meta-files-tests check FAILS if they diverge.
-## :latest stays matched to clusterfuzzlite-run-fuzzers:v1's ABI (Ubuntu 20.04 /
-## glibc 2.31), so binaries built here land cleanly in the run container. Do not
-## pin to an ubuntu-24-04 tag without also forking CFLite's run image (see
-## google/clusterfuzzlite#145 / #146). Refresh all three in one digest swap when
-## OSS-Fuzz republishes :latest at a new ABI.
-FROM gcr.io/oss-fuzz-base/base-builder-python@sha256:9dd557a4ba0e0cdfbeabc0bb115c98896f2dab68c3e8f301abf169469b8b5ef5
+## The ubuntu-24-04 tag matches the Ubuntu release of
+## clusterfuzzlite-run-fuzzers:v1, so binaries built here load in the run
+## container. The tag also keeps Dependabot on that release.
+FROM gcr.io/oss-fuzz-base/base-builder-python:ubuntu-24-04@sha256:1acf413501a9ade1fcce38e141845912d816a63c5397a2fa50b279c211ef5151
 
 ## The fuzz harnesses + corpus live in org-ai-assisted/dist-ai (the single
 ## source for sdwdate's test/fuzz logic), NOT this package. Clone them at build
