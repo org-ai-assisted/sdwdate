@@ -10,6 +10,7 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
+export LC_ALL=C
 
 # shellcheck source=../../../../helper-scripts/usr/libexec/helper-scripts/has.bsh
 source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/has.bsh
@@ -83,10 +84,11 @@ if systemctl --no-pager status sdwdate >/dev/null ; then
    output_cmd_func "INFO - Done, deleted /run/sdwdate/success."
 
    if has whonix_firewall ; then
-      ## Whonix firewall timesync-fail-closed mode
-      output_cmd_func "INFO - Entering Whonix firewall timesync-fail-closed mode."
-      firewall_mode="timesync-fail-closed" whonix_firewall
-      output_cmd_func "INFO - Done, entered Whonix firewall timesync-fail-closed mode."
+      ## Without /run/sdwdate/first_success, this blocks networking until the
+      ## next time sync, if the user enabled whonix-firewall-timesync.path.
+      output_cmd_func "INFO - Restarting Whonix firewall..."
+      systemctl --no-pager restart whonix-firewall.service
+      output_cmd_func "INFO - Done, restarted Whonix firewall."
    else
       true "$0 INFO: Whonix firewall not installed, probably running outside of Whonix."
    fi
